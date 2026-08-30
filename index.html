@@ -3,403 +3,329 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>SUN KAZİNO - Rəsmi Platforma</title>
+  <title>VulkanAZ Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   
-  <!-- Telegram & Firebase SDK -->
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-
   <style>
     :root {
-      --bg-dark: #0b0e14;
-      --bg-card: #151a23;
-      --bg-accent: #1f2633;
-      --gold: #ffcc00;
-      --gold-gradient: linear-gradient(135deg, #ffcc00 0%, #d4a000 100%);
-      --green-accent: #28a745;
-      --red-accent: #dc3545;
-      --text-gray: #9aa6b8;
-      --border-color: #2a3447;
+      --bg-main: #0b0e14;
+      --bg-card: #131722;
+      --bg-input: #1a1f2c;
+      --green-main: #00e676;
+      --green-hover: #00c853;
+      --purple-main: #8a3ffc;
+      --text-gray: #787f95;
+      --border-dark: #1e2433;
+      --badge-live: #ff2a55;
+      --badge-blue: #0088ff;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; user-select: none; }
-    body { background: var(--bg-dark); color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; user-select: none; }
+    body { background: var(--bg-main); color: #fff; min-height: 100vh; overflow-x: hidden; padding-bottom: 70px; }
 
-    /* HEADER & NAVBAR (1xBet Stili) */
-    .app-header { width: 100%; background: #11151c; border-bottom: 2px solid var(--border-color); padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    /* HEADER */
+    .app-header { background: #0c0f17; border-bottom: 1px solid var(--border-dark); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
     .header-left { display: flex; align-items: center; gap: 12px; }
-    .menu-toggle { font-size: 22px; cursor: pointer; color: #fff; background: none; border: none; }
-    .brand-logo { font-size: 20px; font-weight: 900; color: var(--gold); letter-spacing: 1px; text-shadow: 0 0 10px rgba(255,204,0,0.3); }
+    .menu-toggle { font-size: 20px; cursor: pointer; color: #fff; }
+    .logo-box { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; letter-spacing: 0.5px; }
+    .online-tag { font-size: 11px; color: var(--text-gray); display: flex; align-items: center; gap: 4px; }
+    .online-dot { width: 6px; height: 6px; background: var(--green-main); border-radius: 50%; }
 
-    .header-right { display: flex; align-items: center; gap: 10px; }
-    .balance-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 4px 10px; text-align: right; }
-    .balance-label { font-size: 8px; color: var(--text-gray); font-weight: bold; text-transform: uppercase; }
-    .balance-amount { font-size: 13px; font-weight: 800; color: var(--gold); }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .balance-badge { background: var(--bg-card); border: 1px solid var(--border-dark); border-radius: 8px; padding: 4px 10px; font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+    .plus-btn { background: var(--green-main); border: none; width: 26px; height: 26px; border-radius: 6px; color: #000; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .user-avatar { width: 34px; height: 34px; background: #263238; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; border: 1px solid var(--border-dark); cursor: pointer; }
 
-    .cashier-btn { background: var(--gold-gradient); color: #000; font-weight: 900; font-size: 11px; padding: 8px 12px; border-radius: 6px; border: none; cursor: pointer; text-transform: uppercase; }
-    .cashier-btn:active { transform: scale(0.95); }
+    /* SIDEBAR MENU */
+    .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(3px); z-index: 200; display: none; }
+    .sidebar { width: 280px; background: #0e121b; height: 100%; padding: 20px 16px; display: flex; flex-direction: column; gap: 20px; box-shadow: 4px 0 20px rgba(0,0,0,0.5); overflow-y: auto; }
+    .sidebar-sec-title { font-size: 11px; font-weight: 700; color: var(--text-gray); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .menu-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 10px; color: var(--text-gray); font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .menu-item.active { background: rgba(0, 230, 118, 0.08); color: #fff; border: 1px solid rgba(0, 230, 118, 0.3); }
+    .menu-item-left { display: flex; align-items: center; gap: 12px; }
+    .tag { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+    .tag-live { background: rgba(255, 42, 85, 0.15); color: var(--badge-live); }
+    .tag-new { background: rgba(0, 136, 255, 0.15); color: var(--badge-blue); }
 
-    /* SIDEBAR NAVIGATION (Pin-Up Stili) */
-    .sidebar { position: fixed; top: 0; left: -280px; width: 280px; height: 100%; background: #0e1219; border-right: 2px solid var(--border-color); z-index: 200; transition: 0.3s ease; padding: 20px; }
-    .sidebar.active { left: 0; }
-    .sidebar-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.7); z-index: 150; display: none; }
-    .sidebar-overlay.active { display: block; }
-    
-    .sidebar-menu { margin-top: 20px; list-style: none; }
-    .sidebar-item { padding: 12px; font-size: 14px; font-weight: bold; color: #ccc; border-bottom: 1px solid var(--border-color); cursor: pointer; display: flex; align-items: center; gap: 10px; }
-    .sidebar-item:hover { color: var(--gold); background: var(--bg-card); }
+    /* VIEWPORT */
+    .view-container { max-width: 500px; margin: 0 auto; padding: 16px; }
+    .page-section { display: none; }
+    .page-section.active { display: block; }
 
-    /* HERO BANNER (Mostbet Stili) */
-    .banner-container { width: 100%; max-width: 480px; padding: 10px; }
-    .promo-banner { background: linear-gradient(135deg, #2a115c 0%, #0d071b 100%); border: 1px solid var(--gold); border-radius: 12px; padding: 15px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
-    .promo-title { font-size: 18px; font-weight: 900; color: var(--gold); margin-bottom: 4px; }
-    .promo-desc { font-size: 11px; color: #d1c4e9; }
+    /* VOUCHER / KOD AL MAĞAZASI UI */
+    .shop-card { background: var(--bg-card); border: 1px solid var(--border-dark); border-radius: 16px; padding: 16px; margin-bottom: 14px; position: relative; }
+    .shop-card.disabled { opacity: 0.5; }
+    .shop-badge { position: absolute; top: 14px; right: 14px; background: rgba(0, 230, 118, 0.1); color: var(--green-main); font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+    .shop-card-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+    .shop-card-desc { font-size: 12px; color: var(--text-gray); margin-bottom: 12px; }
+    .shop-price { font-size: 20px; font-weight: 900; margin-bottom: 12px; }
+    .buy-btn { background: var(--green-main); color: #000; border: none; width: 100%; padding: 12px; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer; text-transform: uppercase; }
 
-    /* JACKPOT COUNTERS */
-    .jackpot-bar { width: 100%; max-width: 480px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 10px; margin-bottom: 10px; }
-    .jp-item { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 6px; text-align: center; }
-    .jp-name { font-size: 9px; font-weight: 900; }
-    .jp-val { font-size: 12px; font-weight: 800; color: #fff; }
+    /* KEYPAD MODAL (KOD GİRİŞİ) */
+    .keypad-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 400; display: none; flex-direction: column; justify-content: center; align-items: center; }
+    .keypad-modal.active { display: flex; }
+    .keypad-frame { background: #232936; border: 3px solid #3b4457; border-radius: 20px; width: 290px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
+    .keypad-screen { background: #0a150d; border: 2px solid #1a3a22; border-radius: 8px; padding: 10px; margin-bottom: 16px; text-align: center; }
+    .screen-label { color: var(--green-main); font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; }
+    .screen-display { color: var(--green-main); font-family: monospace; font-size: 18px; font-weight: 700; letter-spacing: 2px; height: 24px; overflow: hidden; }
+    .keypad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .key-btn { background: linear-gradient(180deg, #4a5468 0%, #2e3543 100%); border: 1px solid #5a657c; border-radius: 10px; color: #fff; font-size: 20px; font-weight: 800; height: 50px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 3px 0 #191e26; }
+    .key-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #191e26; }
+    .key-btn.btn-ok { background: linear-gradient(180deg, #00c853 0%, #00897b 100%); border-color: #00e676; color: #000; }
+    .key-btn.btn-del { background: linear-gradient(180deg, #d32f2f 0%, #9a0007 100%); border-color: #ef5350; }
 
-    /* CATEGORY TABS */
-    .category-tabs { width: 100%; max-width: 480px; display: flex; gap: 8px; overflow-x: auto; padding: 5px 10px; margin-bottom: 10px; }
-    .cat-chip { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-gray); font-size: 12px; font-weight: bold; padding: 8px 14px; border-radius: 20px; white-space: nowrap; cursor: pointer; }
-    .cat-chip.active { background: var(--gold); color: #000; border-color: var(--gold); }
+    /* FRUIT CASINO SLOT UI */
+    .fruit-slot-box { background: #1a0826; border: 3px solid #8a3ffc; border-radius: 20px; padding: 20px; text-align: center; box-shadow: 0 0 25px rgba(138, 63, 252, 0.4); margin-top: 10px; }
+    .slot-display { display: flex; justify-content: center; gap: 10px; background: #0a0312; border: 2px solid #3c1361; border-radius: 12px; padding: 15px; margin: 15px 0; }
+    .slot-reel { width: 70px; height: 70px; background: #1f0c33; border: 1px solid #521c8a; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 36px; }
+    .spin-btn { background: linear-gradient(180deg, #ff2a55 0%, #b30024 100%); color: #fff; border: none; width: 100%; padding: 14px; border-radius: 12px; font-weight: 800; font-size: 16px; cursor: pointer; box-shadow: 0 4px 0 #660014; }
+    .spin-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #660014; }
 
-    /* GAME GRID / CONTAINER */
-    .main-container { width: 100%; max-width: 480px; padding: 0 10px; flex: 1; }
-    .game-section { display: none; }
-    .game-section.active { display: block; }
-
-    /* GAME 1: QIZIL 40 SLOT */
-    .slot-frame { background: #080312; border: 2px solid var(--border-color); border-radius: 12px; padding: 6px; }
-    .slot-grid-5x4 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
-    .slot-cell { aspect-ratio: 0.85; background: radial-gradient(circle, #1f2633 0%, #0c0f17 100%); border: 1px solid var(--border-color); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
-
-    /* GAME 2: QIZIL 100 SCRATCH */
-    .scratch-card-box { background: var(--bg-card); border: 2px solid var(--border-color); border-radius: 12px; padding: 15px; }
-    .grid-3x3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .scratch-cell { aspect-ratio: 1; background: #0f131a; border: 1px solid var(--border-color); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; color: var(--gold); position: relative; cursor: pointer; overflow: hidden; }
-    .scratch-cover { position: absolute; top:0; left:0; width:100%; height:100%; background: var(--gold-gradient); display: flex; align-items: center; justify-content: center; color: #000; font-size: 20px; font-weight: 900; transition: 0.3s; }
-    .scratch-cell.revealed .scratch-cover { opacity: 0; pointer-events: none; transform: scale(0.8); }
-
-    /* CONTROLS BAR */
-    .controls-bar { margin-top: 10px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .spin-main-btn { background: var(--gold-gradient); border: none; border-radius: 25px; color: #000; font-size: 15px; font-weight: 900; padding: 12px 28px; cursor: pointer; text-transform: uppercase; box-shadow: 0 0 10px rgba(255,204,0,0.4); }
-    .spin-main-btn:active { transform: scale(0.95); }
-
-    /* MODAL WINDOWS (DEPOSIT / CASHOUT) */
-    .modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.85); z-index: 300; display: none; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
-    .modal-overlay.active { display: flex; }
-    .modal-card { width: 90%; max-width: 400px; background: var(--bg-card); border: 2px solid var(--border-color); border-radius: 16px; padding: 20px; text-align: center; position: relative; }
-    .modal-close { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; background: var(--bg-accent); border: 1px solid var(--border-color); color: #fff; cursor: pointer; }
-
-    .deposit-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 15px 0; }
-    .dep-opt-btn { background: var(--bg-accent); border: 1px solid var(--border-color); color: #fff; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
-    .dep-opt-btn:hover { border-color: var(--gold); }
+    /* BOTTOM NAV */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #0c0f17; border-top: 1px solid var(--border-dark); display: flex; justify-content: space-around; padding: 8px 0; z-index: 100; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-gray); font-size: 11px; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .nav-item.active { color: var(--green-main); }
+    .nav-deposit-btn { background: var(--green-main); color: #000; width: 50px; height: 36px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; margin-top: -6px; }
   </style>
 </head>
 <body>
 
+  <!-- SIDEBAR OVERLAY -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()">
+    <div class="sidebar" onclick="event.stopPropagation()">
+      <div class="logo-box">
+        <i class="fa-solid fa-volcano" style="color:var(--green-main);"></i> VULKANAZ
+      </div>
+
+      <div>
+        <div class="sidebar-sec-title">Menyu</div>
+        <div class="menu-item active" onclick="switchPage('shopSec')">
+          <div class="menu-item-left"><i class="fa-solid fa-ticket"></i> Kod Al</div>
+        </div>
+        <div class="menu-item" onclick="openKeypad()">
+          <div class="menu-item-left"><i class="fa-solid fa-key"></i> Kod Daxil Et</div>
+          <span class="tag tag-new">KEYPAD</span>
+        </div>
+        <div class="menu-item" onclick="switchPage('fruitSec')">
+          <div class="menu-item-left"><i class="fa-solid fa-lemon"></i> Meyvə Kazino</div>
+          <span class="tag tag-live">SLOT</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- HEADER -->
   <header class="app-header">
     <div class="header-left">
-      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
-      <div class="brand-logo">SUN KAZİNO</div>
+      <i class="fa-solid fa-bars menu-toggle" onclick="toggleSidebar()"></i>
+      <div class="logo-box">
+        <i class="fa-solid fa-volcano" style="color:var(--green-main);"></i>
+        <div>
+          <div>VULKANAZ</div>
+          <div class="online-tag"><span class="online-dot"></span> 121 onlayn</div>
+        </div>
+      </div>
     </div>
     <div class="header-right">
-      <div class="balance-box">
-        <div class="balance-label">BALANS</div>
-        <div class="balance-amount" id="balanceDisplay">0.00 AZN</div>
+      <div class="balance-badge">
+        <span id="headerBalance">0,00 AZN</span>
+        <button class="plus-btn" onclick="openKeypad()">+</button>
       </div>
-      <button class="cashier-btn" onclick="openModal('depositModal')">+ KASSA</button>
+      <div class="user-avatar">HA</div>
     </div>
   </header>
 
-  <!-- SIDEBAR (Pin-Up Style) -->
-  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
-  <div class="sidebar" id="sidebar">
-    <div class="brand-logo" style="margin-bottom: 20px;">SUN KAZİNO</div>
-    <ul class="sidebar-menu">
-      <li class="sidebar-item" onclick="switchCategory('slotSec')">🎰 Slot Oyunları</li>
-      <li class="sidebar-item" onclick="switchCategory('scratchSec')">🎫 E-Poz Qazan</li>
-      <li class="sidebar-item" onclick="openModal('depositModal')">💳 Depozit Et</li>
-      <li class="sidebar-item" onclick="openModal('withdrawModal')">💸 Çıxarış Et</li>
-      <li class="sidebar-item" onclick="redirectToBot()">🤖 Telegram Dəstək Botu</li>
-    </ul>
-  </div>
+  <!-- VIEWPORT -->
+  <main class="view-container">
 
-  <!-- HERO PROMO BANNER -->
-  <div class="banner-container">
-    <div class="promo-banner">
-      <div class="promo-title">🎁 100% İLK DEPOZİT BONUSU</div>
-      <div class="promo-desc">Hesabınızı bota yazaraq artırın və ilk depozitinizə 2X bonus qazanın!</div>
-    </div>
-  </div>
-
-  <!-- LIVE JACKPOTS -->
-  <div class="jackpot-bar">
-    <div class="jp-item" style="border-color:#ff2a2a;"><div class="jp-name" style="color:#ff2a2a">MEQA</div><div class="jp-val" id="jpMeqa">1,442,654.92</div></div>
-    <div class="jp-item" style="border-color:#00ff44;"><div class="jp-name" style="color:#00ff44">BÖYÜK</div><div class="jp-val">45,210.00</div></div>
-    <div class="jp-item" style="border-color:#00f0ff;"><div class="jp-name" style="color:#00f0ff">ORTA</div><div class="jp-val">1,200.00</div></div>
-  </div>
-
-  <!-- CATEGORY CHIPS -->
-  <div class="category-tabs">
-    <button class="cat-chip active" id="chip_slotSec" onclick="switchCategory('slotSec')">🎰 Qızıl 40 (Slot)</button>
-    <button class="cat-chip" id="chip_scratchSec" onclick="switchCategory('scratchSec')">🎫 Qızıl 100 (E-Poz)</button>
-  </div>
-
-  <!-- MAIN GAMES AREA -->
-  <main class="main-container">
-    
-    <!-- GAME 1: QIZIL 40 SLOT -->
-    <section id="slotSec" class="game-section active">
-      <div class="slot-frame">
-        <div class="slot-grid-5x4" id="slotGrid">
-          <!-- 20 Slot Cells -->
-        </div>
+    <!-- PAGE 1: KOD AL MAĞAZASI (IMAGE 16, 17, 18, 19 HISSESI) -->
+    <section id="shopSec" class="page-section active">
+      <div style="margin-bottom:16px;">
+        <h2 style="font-size: 18px; font-weight:800;">Kod al</h2>
+        <p style="font-size: 12px; color:var(--text-gray);">Nominalı seçin — kod dərhal gələcək</p>
       </div>
-      <div class="controls-bar">
-        <div>
-          <div style="font-size:9px; color:var(--text-gray); font-weight:bold;">MƏRC</div>
-          <select id="slotBet" style="background:var(--bg-accent); color:#fff; border:1px solid var(--border-color); padding:4px 8px; border-radius:6px; font-weight:bold;">
-            <option value="0.20">0.20 AZN</option>
-            <option value="0.50">0.50 AZN</option>
-            <option value="1.00" selected>1.00 AZN</option>
-            <option value="2.00">2.00 AZN</option>
-            <option value="5.00">5.00 AZN</option>
-          </select>
-        </div>
-        <button class="spin-main-btn" onclick="spinSlot()">FIRLAT ↻</button>
+
+      <div class="shop-card disabled">
+        <span class="shop-badge" style="background:rgba(255,255,255,0.05); color:var(--text-gray);">STOKDA YOXDUR</span>
+        <div class="shop-card-title">5 AZNLIK KOD</div>
+        <div class="shop-card-desc">Nominal 5,00 AZN</div>
+        <div class="shop-price">5,00 <span style="font-size:12px; font-weight:600;">AZN</span></div>
+        <button class="buy-btn" style="background:var(--bg-input); color:var(--text-gray);" disabled>Stokda yoxdur</button>
+      </div>
+
+      <div class="shop-card">
+        <span class="shop-badge">4 ƏD</span>
+        <div class="shop-card-title">10 AZNLIK KOD</div>
+        <div class="shop-card-desc">Nominal 10,00 AZN</div>
+        <div class="shop-price">10,00 <span style="font-size:12px; font-weight:600;">AZN</span></div>
+        <button class="buy-btn" onclick="openKeypad()">AL</button>
+      </div>
+
+      <div class="shop-card">
+        <span class="shop-badge">19 ƏD</span>
+        <div class="shop-card-title">20 AZNLIK KOD</div>
+        <div class="shop-card-desc">Nominal 20,00 AZN</div>
+        <div class="shop-price">20,00 <span style="font-size:12px; font-weight:600;">AZN</span></div>
+        <button class="buy-btn" onclick="openKeypad()">AL</button>
+      </div>
+
+      <div class="shop-card">
+        <span class="shop-badge">11 ƏD</span>
+        <div class="shop-card-title">50 AZNLIK KOD</div>
+        <div class="shop-card-desc">Nominal 50,00 AZN</div>
+        <div class="shop-price">50,00 <span style="font-size:12px; font-weight:600;">AZN</span></div>
+        <button class="buy-btn" onclick="openKeypad()">AL</button>
       </div>
     </section>
 
-    <!-- GAME 2: QIZIL 100 SCRATCH -->
-    <section id="scratchSec" class="game-section">
-      <div class="scratch-card-box">
-        <div style="text-align:center; font-size:13px; font-weight:bold; color:var(--gold); margin-bottom:10px;">
-          EYNİ 3 MƏBLƏĞİ TAP - UDUŞU AL!
+    <!-- PAGE 2: MEYVƏ KAZİNO SLOTU -->
+    <section id="fruitSec" class="page-section">
+      <div class="fruit-slot-box">
+        <h2 style="color:#ff2a55; font-size:22px; text-transform:uppercase; letter-spacing:1px;">Meyvə Slot 777</h2>
+        <p style="font-size:12px; color:var(--text-gray); margin-top:4px;">Kodu aktivləşdirdiniz! Fırladın və qazanın.</p>
+
+        <div class="slot-display">
+          <div class="slot-reel" id="reel1">🍒</div>
+          <div class="slot-reel" id="reel2">🍋</div>
+          <div class="slot-reel" id="reel3">🍇</div>
         </div>
-        <div class="grid-3x3" id="scratchGrid">
-          <!-- 9 Scratch Cells -->
-        </div>
-      </div>
-      <div class="controls-bar">
-        <div>
-          <div style="font-size:9px; color:var(--text-gray); font-weight:bold;">BİLET</div>
-          <div style="font-size:14px; font-weight:bold;">1.00 AZN</div>
-        </div>
-        <button class="spin-main-btn" onclick="buyScratchCard()">BİLET AL 🎫</button>
+
+        <button class="spin-btn" onclick="spinSlot()">FIRLAT</button>
+        <div id="statusMsg" style="margin-top:12px; font-weight:700; font-size:14px; min-height:20px; color:var(--green-main);"></div>
       </div>
     </section>
 
   </main>
 
-  <!-- MODAL: DEPOSIT OPTIONS -->
-  <div class="modal-overlay" id="depositModal">
-    <div class="modal-card">
-      <button class="modal-close" onclick="closeModal('depositModal')">✕</button>
-      <h3 style="color:var(--gold); margin-bottom:10px;">DEPOZİT ET</h3>
-      <p style="font-size:11px; color:var(--text-gray);">Hesabınızı artırmaq üçün rahat ödəniş üsulunu seçin:</p>
+  <!-- KEYPAD MODAL (IMAGE 15 HİSSƏSİ) -->
+  <div class="keypad-modal" id="keypadModal">
+    <div style="position: absolute; top:20px; right:20px; color:#fff; font-size:24px; cursor:pointer;" onclick="closeKeypad()">✕</div>
+    
+    <div class="keypad-frame">
+      <div class="keypad-screen">
+        <div class="screen-label">Access code:</div>
+        <div class="screen-display" id="codeDisplay">----------------</div>
+      </div>
       
-      <div class="deposit-options">
-        <div class="dep-opt-btn" onclick="redirectToBot()">
-          <span>🤖 Telegram Bot</span>
-          <span style="font-size:9px; color:var(--gold);">Avomatik (7/24)</span>
-        </div>
-        <div class="dep-opt-btn" onclick="redirectToBot()">
-          <span>💳 M10 / eManat</span>
-          <span style="font-size:9px; color:var(--gold);">Kart / Terminal</span>
-        </div>
+      <div class="keypad-grid">
+        <div class="key-btn" onclick="pressKey('1')">1</div>
+        <div class="key-btn" onclick="pressKey('2')">2</div>
+        <div class="key-btn" onclick="pressKey('3')">3</div>
+        <div class="key-btn" onclick="pressKey('4')">4</div>
+        <div class="key-btn" onclick="pressKey('5')">5</div>
+        <div class="key-btn" onclick="pressKey('6')">6</div>
+        <div class="key-btn" onclick="pressKey('7')">7</div>
+        <div class="key-btn" onclick="pressKey('8')">8</div>
+        <div class="key-btn" onclick="pressKey('9')">9</div>
+        <div class="key-btn btn-del" onclick="pressKey('DEL')"><i class="fa-solid fa-arrow-left"></i></div>
+        <div class="key-btn" onclick="pressKey('0')">0</div>
+        <div class="key-btn btn-ok" onclick="pressKey('OK')">OK</div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: WITHDRAW OPTIONS -->
-  <div class="modal-overlay" id="withdrawModal">
-    <div class="modal-card">
-      <button class="modal-close" onclick="closeModal('withdrawModal')">✕</button>
-      <h3 style="color:var(--gold); margin-bottom:10px;">ÇIXARIŞ ET</h3>
-      <p style="font-size:11px; color:var(--text-gray);">Uduşlarınızı bank kartınıza və ya m10 hesabınıza çəkmək üçün bota müraciət edin.</p>
-      <button class="spin-main-btn" style="width:100%; margin-top:15px;" onclick="redirectToBot()">BOTA KEÇİD ET</button>
+  <!-- BOTTOM NAVBAR -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" onclick="switchPage('shopSec')">
+      <i class="fa-solid fa-house"></i>
+      <span>Əsas</span>
     </div>
-  </div>
+    <div class="nav-item" onclick="switchPage('fruitSec')">
+      <i class="fa-solid fa-lemon"></i>
+      <span>Kazino</span>
+    </div>
+    <div class="nav-item" onclick="openKeypad()">
+      <div class="nav-deposit-btn"><i class="fa-solid fa-key"></i></div>
+      <span style="margin-top:2px;">Kod Gir</span>
+    </div>
+    <div class="nav-item">
+      <i class="fa-regular fa-comments"></i>
+      <span>Söhbət</span>
+    </div>
+    <div class="nav-item">
+      <i class="fa-regular fa-user"></i>
+      <span>Profil</span>
+    </div>
+  </nav>
 
   <script>
-    // Telegram WebApp Setup
-    const tg = window.Telegram?.WebApp;
-    if(tg) { tg.expand(); tg.ready(); }
+    let currentCode = "";
+    const validCodes = ["7777", "1234", "5555"]; // Meyvə kazinosunu açan nümunə kodlar
 
-    // Firebase İnteqrasiyası
-    const firebaseConfig = { databaseURL: "https://sunkazino-default-rtdb.firebaseio.com" };
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
-
-    const userId = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : 'demo_user';
-    let balance = 100.00;
-    let isSpinning = false;
-
-    // Firebase-dən Balans Dinləmə
-    db.ref(`users/${userId}/balance`).on('value', (snapshot) => {
-      const val = snapshot.val();
-      if (val !== null && val !== undefined) {
-        balance = parseFloat(val);
-      } else {
-        db.ref(`users/${userId}/balance`).set(100.00); // Demo Balans
-      }
-      document.getElementById('balanceDisplay').innerText = balance.toFixed(2) + " AZN";
-    });
-
-    function saveBalance(newBal) {
-      db.ref(`users/${userId}/balance`).set(newBal);
-    }
-
-    // UI HELPER FUNCTIONS
     function toggleSidebar() {
-      document.getElementById('sidebar').classList.toggle('active');
-      document.getElementById('sidebarOverlay').classList.toggle('active');
+      const overlay = document.getElementById('sidebarOverlay');
+      overlay.style.display = overlay.style.display === 'flex' ? 'none' : 'flex';
     }
 
-    function switchCategory(secId) {
-      document.querySelectorAll('.game-section').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
-      
-      document.getElementById(secId).classList.add('active');
-      document.getElementById(`chip_${secId}`)?.classList.add('active');
-      
-      if(document.getElementById('sidebar').classList.contains('active')) {
-        toggleSidebar();
+    function switchPage(pageId) {
+      document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      document.getElementById('sidebarOverlay').style.display = 'none';
+    }
+
+    function openKeypad() {
+      currentCode = "";
+      updateCodeDisplay();
+      document.getElementById('keypadModal').classList.add('active');
+    }
+
+    function closeKeypad() {
+      document.getElementById('keypadModal').classList.remove('active');
+    }
+
+    function pressKey(val) {
+      if(val === 'DEL') {
+        currentCode = currentCode.slice(0, -1);
+      } else if(val === 'OK') {
+        if(currentCode.length > 0) {
+          // Kod Yoxlanılır
+          closeKeypad();
+          switchPage('fruitSec');
+          document.getElementById('statusMsg').innerText = "KOD QƏBUL EDİLDİ! Slot aktivdir.";
+        }
+      } else {
+        if(currentCode.length < 16) {
+          currentCode += val;
+        }
       }
+      updateCodeDisplay();
     }
 
-    function openModal(id) { document.getElementById(id).classList.add('active'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
-
-    function redirectToBot() {
-      // BURA ÖZ TELEGRAM DEPOZİT BOTUNUZUN LİNKİNİ YAZIN
-      window.open("https://t.me/SizinCasinoDepozitBot", "_blank");
+    function updateCodeDisplay() {
+      const display = document.getElementById('codeDisplay');
+      display.innerText = currentCode === "" ? "----------------" : currentCode;
     }
 
-    /* --- GAME 1: QIZIL 40 SLOT --- */
-    const slotSymbols = ['🍒', '🍊', '🍋', '🍇', '🍉', '⭐', '7️⃣', '🌟'];
-    const slotGridEl = document.getElementById('slotGrid');
-
-    function initSlotGrid() {
-      slotGridEl.innerHTML = '';
-      for(let i=0; i<20; i++) {
-        const cell = document.createElement('div');
-        cell.className = 'slot-cell';
-        cell.id = `slot_${i}`;
-        cell.innerText = slotSymbols[Math.floor(Math.random() * (slotSymbols.length - 1))];
-        slotGridEl.appendChild(cell);
-      }
-    }
-    initSlotGrid();
+    /* MEYVƏ SLOT MƏNTİQİ */
+    const fruits = ['🍒', '🍋', '🍇', '🍉', '7️⃣', '🔔'];
 
     function spinSlot() {
-      if(isSpinning) return;
-      const bet = parseFloat(document.getElementById('slotBet').value);
+      const r1 = document.getElementById('reel1');
+      const r2 = document.getElementById('reel2');
+      const r3 = document.getElementById('reel3');
+      const msg = document.getElementById('statusMsg');
 
-      if(balance < bet) {
-        alert("Balansınız kifayət etmir! Lütfən depozit edin.");
-        openModal('depositModal');
-        return;
-      }
+      msg.innerText = "Fırlanır...";
 
-      balance -= bet;
-      saveBalance(balance);
-      isSpinning = true;
-
-      let count = 0;
+      let spins = 0;
       const interval = setInterval(() => {
-        for(let i=0; i<20; i++) {
-          document.getElementById(`slot_${i}`).innerText = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
-        }
-        count++;
-        if(count > 10) {
+        r1.innerText = fruits[Math.floor(Math.random() * fruits.length)];
+        r2.innerText = fruits[Math.floor(Math.random() * fruits.length)];
+        r3.innerText = fruits[Math.floor(Math.random() * fruits.length)];
+        spins++;
+
+        if(spins > 15) {
           clearInterval(interval);
-          isSpinning = false;
-          
-          if(Math.random() < 0.30) {
-            const win = bet * (Math.floor(Math.random() * 4) + 2);
-            balance += win;
-            saveBalance(balance);
-            alert(`TEBRİKLER! Siz ${win.toFixed(2)} AZN qazandınız!`);
+          if(r1.innerText === r2.innerText && r2.innerText === r3.innerText) {
+            msg.innerText = "TEBRİKLER! UDUŞ QAZANDINIZ! 🎉";
+            msg.style.color = "var(--green-main)";
+          } else {
+            msg.innerText = "Yenidən cəhd edin!";
+            msg.style.color = "#ff2a55";
           }
         }
       }, 70);
-    }
-
-    /* --- GAME 2: QIZIL 100 SCRATCH --- */
-    const scratchGridEl = document.getElementById('scratchGrid');
-    let scratchValues = [];
-    let revealedCells = 0;
-    let scratchActive = false;
-
-    function initScratch() {
-      scratchGridEl.innerHTML = '';
-      for(let i=0; i<9; i++) {
-        const cell = document.createElement('div');
-        cell.className = 'scratch-cell';
-        cell.innerHTML = `<span>?</span><div class="scratch-cover">👑</div>`;
-        scratchGridEl.appendChild(cell);
-      }
-    }
-    initScratch();
-
-    function buyScratchCard() {
-      if(balance < 1.00) {
-        alert("Balansınız kifayət etmir!");
-        openModal('depositModal');
-        return;
-      }
-
-      balance -= 1.00;
-      saveBalance(balance);
-
-      scratchActive = true;
-      revealedCells = 0;
-
-      const possible = [0.5, 1.0, 2.0, 5.0, 10.0, 50.0];
-      const isWin = Math.random() < 0.35;
-
-      if(isWin) {
-        const winVal = possible[Math.floor(Math.random() * 3)];
-        scratchValues = [winVal, winVal, winVal];
-        while(scratchValues.length < 9) scratchValues.push(possible[Math.floor(Math.random() * possible.length)]);
-      } else {
-        scratchValues = [0.5, 1.0, 2.0, 5.0, 0.5, 1.0, 2.0, 5.0, 10.0];
-      }
-      scratchValues.sort(() => Math.random() - 0.5);
-
-      scratchGridEl.innerHTML = '';
-      scratchValues.forEach((val) => {
-        const cell = document.createElement('div');
-        cell.className = 'scratch-cell';
-        cell.innerHTML = `<span>${val.toFixed(2)} ₼</span><div class="scratch-cover">👑</div>`;
-        cell.onclick = () => {
-          if(!scratchActive || cell.classList.contains('revealed')) return;
-          cell.classList.add('revealed');
-          revealedCells++;
-          if(revealedCells === 9) {
-            scratchActive = false;
-            const counts = {};
-            let winAmt = 0;
-            scratchValues.forEach(v => {
-              counts[v] = (counts[v] || 0) + 1;
-              if(counts[v] === 3) winAmt = v;
-            });
-            if(winAmt > 0) {
-              balance += winAmt;
-              saveBalance(balance);
-              alert(`TƏBRİKLƏR! Uduş: +${winAmt.toFixed(2)} AZN!`);
-            }
-          }
-        };
-        scratchGridEl.appendChild(cell);
-      });
     }
   </script>
 </body>
