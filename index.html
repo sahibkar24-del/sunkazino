@@ -4,403 +4,336 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>SUN KAZİNO - Rəsmi Platforma</title>
-  
-  <!-- Telegram & Firebase SDK -->
+
+  <!-- Telegram WebApp & FontAwesome -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Teko:wght@600;700&family=Yantramanav:wght@400;700;900&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --bg-dark: #0b0e14;
-      --bg-card: #151a23;
-      --bg-accent: #1f2633;
-      --gold: #ffcc00;
-      --gold-gradient: linear-gradient(135deg, #ffcc00 0%, #d4a000 100%);
-      --green-accent: #28a745;
-      --red-accent: #dc3545;
-      --text-gray: #9aa6b8;
-      --border-color: #2a3447;
+      --bg-dark: #0a0d14;
+      --bg-card: #121824;
+      --bg-accent: #1c2536;
+      --sun-gold: #ffcc00;
+      --sun-orange: #ff6600;
+      --sun-red: #ff2a4b;
+      --sun-green: #00e676;
+      --gradient-gold: linear-gradient(135deg, #ffcc00 0%, #ff6600 100%);
+      --gradient-vulkan: linear-gradient(135deg, #ff6600 0%, #ff2a4b 100%);
+      --text-gray: #8f9cae;
+      --border-color: rgba(255, 204, 0, 0.15);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; user-select: none; }
-    body { background: var(--bg-dark); color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Yantramanav', sans-serif; user-select: none; }
+    body { background: var(--bg-dark); color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
 
-    /* HEADER & NAVBAR (1xBet Stili) */
-    .app-header { width: 100%; background: #11151c; border-bottom: 2px solid var(--border-color); padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
-    .header-left { display: flex; align-items: center; gap: 12px; }
-    .menu-toggle { font-size: 22px; cursor: pointer; color: #fff; background: none; border: none; }
-    .brand-logo { font-size: 20px; font-weight: 900; color: var(--gold); letter-spacing: 1px; text-shadow: 0 0 10px rgba(255,204,0,0.3); }
+    /* HEADER */
+    .header { width: 100%; background: #07090e; border-bottom: 2px solid var(--sun-gold); padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 20px rgba(255,204,0,0.2); }
+    .brand { font-family: 'Teko', sans-serif; font-size: 28px; font-weight: 700; background: var(--gradient-gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 15px rgba(255,204,0,0.3); display: flex; align-items: center; gap: 6px; }
 
     .header-right { display: flex; align-items: center; gap: 10px; }
     .balance-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 4px 10px; text-align: right; }
-    .balance-label { font-size: 8px; color: var(--text-gray); font-weight: bold; text-transform: uppercase; }
-    .balance-amount { font-size: 13px; font-weight: 800; color: var(--gold); }
+    .balance-title { font-size: 9px; color: var(--text-gray); font-weight: bold; }
+    .balance-value { font-size: 14px; font-weight: 900; color: var(--sun-gold); }
 
-    .cashier-btn { background: var(--gold-gradient); color: #000; font-weight: 900; font-size: 11px; padding: 8px 12px; border-radius: 6px; border: none; cursor: pointer; text-transform: uppercase; }
-    .cashier-btn:active { transform: scale(0.95); }
+    .btn-cashier { background: var(--gradient-gold); color: #000; font-weight: 900; font-size: 12px; padding: 8px 14px; border-radius: 6px; border: none; cursor: pointer; text-transform: uppercase; }
 
-    /* SIDEBAR NAVIGATION (Pin-Up Stili) */
-    .sidebar { position: fixed; top: 0; left: -280px; width: 280px; height: 100%; background: #0e1219; border-right: 2px solid var(--border-color); z-index: 200; transition: 0.3s ease; padding: 20px; }
-    .sidebar.active { left: 0; }
-    .sidebar-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.7); z-index: 150; display: none; }
-    .sidebar-overlay.active { display: block; }
-    
-    .sidebar-menu { margin-top: 20px; list-style: none; }
-    .sidebar-item { padding: 12px; font-size: 14px; font-weight: bold; color: #ccc; border-bottom: 1px solid var(--border-color); cursor: pointer; display: flex; align-items: center; gap: 10px; }
-    .sidebar-item:hover { color: var(--gold); background: var(--bg-card); }
+    /* HERO BANNER */
+    .hero-container { width: 100%; max-width: 480px; padding: 10px; }
+    .vulkan-banner { background: var(--gradient-vulkan); border-radius: 12px; padding: 18px; text-align: center; position: relative; overflow: hidden; box-shadow: 0 5px 25px rgba(255, 42, 75, 0.4); }
+    .banner-title { font-family: 'Teko', sans-serif; font-size: 32px; font-weight: 700; color: #fff; line-height: 1; text-shadow: 0 2px 5px #000; }
+    .banner-sub { font-size: 13px; color: #ffeb3b; font-weight: 700; margin-top: 4px; }
 
-    /* HERO BANNER (Mostbet Stili) */
-    .banner-container { width: 100%; max-width: 480px; padding: 10px; }
-    .promo-banner { background: linear-gradient(135deg, #2a115c 0%, #0d071b 100%); border: 1px solid var(--gold); border-radius: 12px; padding: 15px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
-    .promo-title { font-size: 18px; font-weight: 900; color: var(--gold); margin-bottom: 4px; }
-    .promo-desc { font-size: 11px; color: #d1c4e9; }
+    /* CATEGORY NAV */
+    .cat-nav { width: 100%; max-width: 480px; display: flex; gap: 8px; overflow-x: auto; padding: 5px 10px; }
+    .cat-btn { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-gray); font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 20px; white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+    .cat-btn.active { background: var(--gradient-gold); color: #000; border-color: var(--sun-gold); }
 
-    /* JACKPOT COUNTERS */
-    .jackpot-bar { width: 100%; max-width: 480px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 10px; margin-bottom: 10px; }
-    .jp-item { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 6px; text-align: center; }
-    .jp-name { font-size: 9px; font-weight: 900; }
-    .jp-val { font-size: 12px; font-weight: 800; color: #fff; }
+    /* GAME GRID */
+    .main-viewport { width: 100%; max-width: 480px; padding: 10px; flex: 1; }
+    .game-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .game-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; position: relative; cursor: pointer; transition: 0.2s; }
+    .game-card:hover { transform: translateY(-3px); border-color: var(--sun-gold); }
+    .game-thumb { width: 100%; aspect-ratio: 4/3; background-size: cover; background-position: center; display: flex; align-items: flex-end; padding: 8px; position: relative; }
+    .game-thumb::after { content: ''; position: absolute; top:0; left:0; width:100%; height:100%; background: linear-gradient(to top, rgba(0,0,0,0.9), transparent); }
+    .game-name { position: relative; z-index: 2; font-weight: 900; font-size: 14px; color: #fff; }
+    .game-badge { position: absolute; top: 6px; right: 6px; background: var(--sun-red); color: #fff; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 4px; z-index: 2; }
 
-    /* CATEGORY TABS */
-    .category-tabs { width: 100%; max-width: 480px; display: flex; gap: 8px; overflow-x: auto; padding: 5px 10px; margin-bottom: 10px; }
-    .cat-chip { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-gray); font-size: 12px; font-weight: bold; padding: 8px 14px; border-radius: 20px; white-space: nowrap; cursor: pointer; }
-    .cat-chip.active { background: var(--gold); color: #000; border-color: var(--gold); }
+    /* PLAY MODALS */
+    .modal { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.9); z-index: 200; display: none; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+    .modal.active { display: flex; }
+    .modal-content { width: 95%; max-width: 420px; background: var(--bg-card); border: 2px solid var(--sun-gold); border-radius: 14px; padding: 15px; text-align: center; position: relative; }
+    .modal-close { position: absolute; top: 10px; right: 10px; background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; }
 
-    /* GAME GRID / CONTAINER */
-    .main-container { width: 100%; max-width: 480px; padding: 0 10px; flex: 1; }
-    .game-section { display: none; }
-    .game-section.active { display: block; }
+    /* SLOT ENGINE */
+    .slot-display { background: #05070a; border: 2px solid var(--bg-accent); border-radius: 8px; padding: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 15px 0; }
+    .slot-reel { background: var(--bg-accent); border: 1px solid var(--border-color); height: 80px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 40px; }
 
-    /* GAME 1: QIZIL 40 SLOT */
-    .slot-frame { background: #080312; border: 2px solid var(--border-color); border-radius: 12px; padding: 6px; }
-    .slot-grid-5x4 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
-    .slot-cell { aspect-ratio: 0.85; background: radial-gradient(circle, #1f2633 0%, #0c0f17 100%); border: 1px solid var(--border-color); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+    /* CRASH ENGINE */
+    .crash-display { background: #05070a; border: 2px solid var(--bg-accent); border-radius: 8px; height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 15px 0; }
+    .crash-multiplier { font-family: 'Teko', sans-serif; font-size: 48px; font-weight: 700; color: var(--sun-gold); }
 
-    /* GAME 2: QIZIL 100 SCRATCH */
-    .scratch-card-box { background: var(--bg-card); border: 2px solid var(--border-color); border-radius: 12px; padding: 15px; }
-    .grid-3x3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .scratch-cell { aspect-ratio: 1; background: #0f131a; border: 1px solid var(--border-color); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; color: var(--gold); position: relative; cursor: pointer; overflow: hidden; }
-    .scratch-cover { position: absolute; top:0; left:0; width:100%; height:100%; background: var(--gold-gradient); display: flex; align-items: center; justify-content: center; color: #000; font-size: 20px; font-weight: 900; transition: 0.3s; }
-    .scratch-cell.revealed .scratch-cover { opacity: 0; pointer-events: none; transform: scale(0.8); }
+    .controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .spin-btn { background: var(--gradient-gold); border: none; border-radius: 8px; color: #000; font-family: 'Teko', sans-serif; font-size: 24px; font-weight: 700; padding: 6px 30px; cursor: pointer; flex: 1; }
 
-    /* CONTROLS BAR */
-    .controls-bar { margin-top: 10px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .spin-main-btn { background: var(--gold-gradient); border: none; border-radius: 25px; color: #000; font-size: 15px; font-weight: 900; padding: 12px 28px; cursor: pointer; text-transform: uppercase; box-shadow: 0 0 10px rgba(255,204,0,0.4); }
-    .spin-main-btn:active { transform: scale(0.95); }
-
-    /* MODAL WINDOWS (DEPOSIT / CASHOUT) */
-    .modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.85); z-index: 300; display: none; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
-    .modal-overlay.active { display: flex; }
-    .modal-card { width: 90%; max-width: 400px; background: var(--bg-card); border: 2px solid var(--border-color); border-radius: 16px; padding: 20px; text-align: center; position: relative; }
-    .modal-close { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; background: var(--bg-accent); border: 1px solid var(--border-color); color: #fff; cursor: pointer; }
-
-    .deposit-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 15px 0; }
-    .dep-opt-btn { background: var(--bg-accent); border: 1px solid var(--border-color); color: #fff; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
-    .dep-opt-btn:hover { border-color: var(--gold); }
+    /* LIVE WINNERS FEED */
+    .live-feed { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px; margin-top: 15px; }
+    .feed-title { font-size: 11px; font-weight: 900; color: var(--sun-gold); margin-bottom: 8px; display: flex; align-items: center; gap: 5px; }
+    .feed-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; border-bottom: 1px solid var(--bg-accent); }
   </style>
 </head>
 <body>
 
   <!-- HEADER -->
-  <header class="app-header">
-    <div class="header-left">
-      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
-      <div class="brand-logo">SUN KAZİNO</div>
-    </div>
+  <header class="header">
+    <div class="brand"><i class="fa-solid fa-sun"></i> SUN KAZİNO</div>
     <div class="header-right">
       <div class="balance-box">
-        <div class="balance-label">BALANS</div>
-        <div class="balance-amount" id="balanceDisplay">0.00 AZN</div>
+        <div class="balance-title">BALANS</div>
+        <div class="balance-value" id="balanceDisplay">100.00 AZN</div>
       </div>
-      <button class="cashier-btn" onclick="openModal('depositModal')">+ KASSA</button>
+      <button class="btn-cashier" onclick="redirectToBot()">KASSA</button>
     </div>
   </header>
 
-  <!-- SIDEBAR (Pin-Up Style) -->
-  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
-  <div class="sidebar" id="sidebar">
-    <div class="brand-logo" style="margin-bottom: 20px;">SUN KAZİNO</div>
-    <ul class="sidebar-menu">
-      <li class="sidebar-item" onclick="switchCategory('slotSec')">🎰 Slot Oyunları</li>
-      <li class="sidebar-item" onclick="switchCategory('scratchSec')">🎫 E-Poz Qazan</li>
-      <li class="sidebar-item" onclick="openModal('depositModal')">💳 Depozit Et</li>
-      <li class="sidebar-item" onclick="openModal('withdrawModal')">💸 Çıxarış Et</li>
-      <li class="sidebar-item" onclick="redirectToBot()">🤖 Telegram Dəstək Botu</li>
-    </ul>
-  </div>
-
-  <!-- HERO PROMO BANNER -->
-  <div class="banner-container">
-    <div class="promo-banner">
-      <div class="promo-title">🎁 100% İLK DEPOZİT BONUSU</div>
-      <div class="promo-desc">Hesabınızı bota yazaraq artırın və ilk depozitinizə 2X bonus qazanın!</div>
+  <!-- HERO BANNER -->
+  <div class="hero-container">
+    <div class="vulkan-banner">
+      <div class="banner-title">1500 AZN + 225 FS</div>
+      <div class="banner-sub">XƏŞ GƏLDİNİZ BONUS PAKETİ!</div>
     </div>
   </div>
 
-  <!-- LIVE JACKPOTS -->
-  <div class="jackpot-bar">
-    <div class="jp-item" style="border-color:#ff2a2a;"><div class="jp-name" style="color:#ff2a2a">MEQA</div><div class="jp-val" id="jpMeqa">1,442,654.92</div></div>
-    <div class="jp-item" style="border-color:#00ff44;"><div class="jp-name" style="color:#00ff44">BÖYÜK</div><div class="jp-val">45,210.00</div></div>
-    <div class="jp-item" style="border-color:#00f0ff;"><div class="jp-name" style="color:#00f0ff">ORTA</div><div class="jp-val">1,200.00</div></div>
+  <!-- CATEGORIES -->
+  <div class="cat-nav">
+    <button class="cat-btn active"><i class="fa-solid fa-fire"></i> Populyar</button>
+    <button class="cat-btn"><i class="fa-solid fa-slot-machine"></i> Slotlar</button>
+    <button class="cat-btn"><i class="fa-solid fa-rocket"></i> Sun Crash</button>
+    <button class="cat-btn"><i class="fa-solid fa-dice"></i> Live Kazino</button>
   </div>
 
-  <!-- CATEGORY CHIPS -->
-  <div class="category-tabs">
-    <button class="cat-chip active" id="chip_slotSec" onclick="switchCategory('slotSec')">🎰 Qızıl 40 (Slot)</button>
-    <button class="cat-chip" id="chip_scratchSec" onclick="switchCategory('scratchSec')">🎫 Qızıl 100 (E-Poz)</button>
-  </div>
+  <!-- MAIN LOBBY -->
+  <main class="main-viewport">
+    <div class="game-grid">
+      
+      <!-- Game 1 -->
+      <div class="game-card" onclick="openGame('Book of Sun')">
+        <div class="game-thumb" style="background-image: linear-gradient(to top, rgba(0,0,0,0.8), transparent), url('https://picsum.photos/300/220?random=1');">
+          <span class="game-badge">HOT</span>
+          <div class="game-name">Book of Sun</div>
+        </div>
+      </div>
 
-  <!-- MAIN GAMES AREA -->
-  <main class="main-container">
-    
-    <!-- GAME 1: QIZIL 40 SLOT -->
-    <section id="slotSec" class="game-section active">
-      <div class="slot-frame">
-        <div class="slot-grid-5x4" id="slotGrid">
-          <!-- 20 Slot Cells -->
+      <!-- Game 2 -->
+      <div class="game-card" onclick="openGame('Sun of Egypt 3')">
+        <div class="game-thumb" style="background-image: linear-gradient(to top, rgba(0,0,0,0.8), transparent), url('https://picsum.photos/300/220?random=2');">
+          <span class="game-badge">TOP</span>
+          <div class="game-name">Sun of Egypt 3</div>
         </div>
       </div>
-      <div class="controls-bar">
-        <div>
-          <div style="font-size:9px; color:var(--text-gray); font-weight:bold;">MƏRC</div>
-          <select id="slotBet" style="background:var(--bg-accent); color:#fff; border:1px solid var(--border-color); padding:4px 8px; border-radius:6px; font-weight:bold;">
-            <option value="0.20">0.20 AZN</option>
-            <option value="0.50">0.50 AZN</option>
-            <option value="1.00" selected>1.00 AZN</option>
-            <option value="2.00">2.00 AZN</option>
-            <option value="5.00">5.00 AZN</option>
-          </select>
-        </div>
-        <button class="spin-main-btn" onclick="spinSlot()">FIRLAT ↻</button>
-      </div>
-    </section>
 
-    <!-- GAME 2: QIZIL 100 SCRATCH -->
-    <section id="scratchSec" class="game-section">
-      <div class="scratch-card-box">
-        <div style="text-align:center; font-size:13px; font-weight:bold; color:var(--gold); margin-bottom:10px;">
-          EYNİ 3 MƏBLƏĞİ TAP - UDUŞU AL!
-        </div>
-        <div class="grid-3x3" id="scratchGrid">
-          <!-- 9 Scratch Cells -->
+      <!-- Game 3: SUN CRASH X (ƏVƏZ EDİLDİ) -->
+      <div class="game-card" onclick="openCrashGame()">
+        <div class="game-thumb" style="background-image: linear-gradient(to top, rgba(0,0,0,0.8), transparent), url('https://picsum.photos/300/220?random=3');">
+          <span class="game-badge" style="background:var(--sun-green); color:#000;">EXCLUSIVE</span>
+          <div class="game-name">Sun Crash X</div>
         </div>
       </div>
-      <div class="controls-bar">
-        <div>
-          <div style="font-size:9px; color:var(--text-gray); font-weight:bold;">BİLET</div>
-          <div style="font-size:14px; font-weight:bold;">1.00 AZN</div>
-        </div>
-        <button class="spin-main-btn" onclick="buyScratchCard()">BİLET AL 🎫</button>
-      </div>
-    </section>
 
+      <!-- Game 4 -->
+      <div class="game-card" onclick="openGame('Sweet Sun Bonanza')">
+        <div class="game-thumb" style="background-image: linear-gradient(to top, rgba(0,0,0,0.8), transparent), url('https://picsum.photos/300/220?random=4');">
+          <span class="game-badge">NEW</span>
+          <div class="game-name">Sweet Sun Bonanza</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- LIVE WINNERS FEED -->
+    <div class="live-feed">
+      <div class="feed-title"><i class="fa-solid fa-bolt"></i> İNDİ QAZANANLAR</div>
+      <div id="liveFeedList">
+        <!-- Dynamic content -->
+      </div>
+    </div>
   </main>
 
-  <!-- MODAL: DEPOSIT OPTIONS -->
-  <div class="modal-overlay" id="depositModal">
-    <div class="modal-card">
-      <button class="modal-close" onclick="closeModal('depositModal')">✕</button>
-      <h3 style="color:var(--gold); margin-bottom:10px;">DEPOZİT ET</h3>
-      <p style="font-size:11px; color:var(--text-gray);">Hesabınızı artırmaq üçün rahat ödəniş üsulunu seçin:</p>
+  <!-- SLOT GAME MODAL -->
+  <div class="modal" id="gameModal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeGame('gameModal')">✕</button>
+      <h3 id="modalGameTitle" style="color:var(--sun-gold); font-family:'Teko', sans-serif; font-size:24px;">SLOT OYUNU</h3>
       
-      <div class="deposit-options">
-        <div class="dep-opt-btn" onclick="redirectToBot()">
-          <span>🤖 Telegram Bot</span>
-          <span style="font-size:9px; color:var(--gold);">Avomatik (7/24)</span>
-        </div>
-        <div class="dep-opt-btn" onclick="redirectToBot()">
-          <span>💳 M10 / eManat</span>
-          <span style="font-size:9px; color:var(--gold);">Kart / Terminal</span>
-        </div>
+      <div class="slot-display">
+        <div class="slot-reel" id="reel1">☀️</div>
+        <div class="slot-reel" id="reel2">🔔</div>
+        <div class="slot-reel" id="reel3">7️⃣</div>
+      </div>
+
+      <div class="controls">
+        <select id="betAmount" style="background:var(--bg-accent); color:#fff; border:1px solid var(--border-color); padding:8px; border-radius:6px; font-weight:bold;">
+          <option value="1">1.00 AZN</option>
+          <option value="2">2.00 AZN</option>
+          <option value="5">5.00 AZN</option>
+        </select>
+        <button class="spin-btn" id="spinBtn" onclick="spinSlot()">FIRLAT</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: WITHDRAW OPTIONS -->
-  <div class="modal-overlay" id="withdrawModal">
-    <div class="modal-card">
-      <button class="modal-close" onclick="closeModal('withdrawModal')">✕</button>
-      <h3 style="color:var(--gold); margin-bottom:10px;">ÇIXARIŞ ET</h3>
-      <p style="font-size:11px; color:var(--text-gray);">Uduşlarınızı bank kartınıza və ya m10 hesabınıza çəkmək üçün bota müraciət edin.</p>
-      <button class="spin-main-btn" style="width:100%; margin-top:15px;" onclick="redirectToBot()">BOTA KEÇİD ET</button>
+  <!-- CRASH GAME MODAL (SUN CRASH X) -->
+  <div class="modal" id="crashModal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeGame('crashModal')">✕</button>
+      <h3 style="color:var(--sun-gold); font-family:'Teko', sans-serif; font-size:26px;">🚀 SUN CRASH X</h3>
+      
+      <div class="crash-display">
+        <div class="crash-multiplier" id="crashVal">1.00x</div>
+        <div id="crashStatus" style="font-size:12px; color:var(--text-gray);">Uçuşa hazırdır...</div>
+      </div>
+
+      <div class="controls">
+        <input type="number" id="crashBet" value="1.00" min="0.20" step="0.50" style="background:var(--bg-accent); color:#fff; border:1px solid var(--border-color); padding:8px; border-radius:6px; font-weight:bold; width:80px;">
+        <button class="spin-btn" id="crashActionBtn" onclick="handleCrashAction()">BAŞLA</button>
+      </div>
     </div>
   </div>
 
   <script>
-    // Telegram WebApp Setup
     const tg = window.Telegram?.WebApp;
     if(tg) { tg.expand(); tg.ready(); }
 
-    // Firebase İnteqrasiyası
-    const firebaseConfig = { databaseURL: "https://sunkazino-default-rtdb.firebaseio.com" };
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
-
-    const userId = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : 'demo_user';
     let balance = 100.00;
-    let isSpinning = false;
+    const symbols = ['☀️', '7️⃣', '🔔', '🍇', '💎'];
 
-    // Firebase-dən Balans Dinləmə
-    db.ref(`users/${userId}/balance`).on('value', (snapshot) => {
-      const val = snapshot.val();
-      if (val !== null && val !== undefined) {
-        balance = parseFloat(val);
-      } else {
-        db.ref(`users/${userId}/balance`).set(100.00); // Demo Balans
-      }
+    function updateBalanceUI() {
       document.getElementById('balanceDisplay').innerText = balance.toFixed(2) + " AZN";
-    });
-
-    function saveBalance(newBal) {
-      db.ref(`users/${userId}/balance`).set(newBal);
     }
-
-    // UI HELPER FUNCTIONS
-    function toggleSidebar() {
-      document.getElementById('sidebar').classList.toggle('active');
-      document.getElementById('sidebarOverlay').classList.toggle('active');
-    }
-
-    function switchCategory(secId) {
-      document.querySelectorAll('.game-section').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
-      
-      document.getElementById(secId).classList.add('active');
-      document.getElementById(`chip_${secId}`)?.classList.add('active');
-      
-      if(document.getElementById('sidebar').classList.contains('active')) {
-        toggleSidebar();
-      }
-    }
-
-    function openModal(id) { document.getElementById(id).classList.add('active'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
     function redirectToBot() {
-      // BURA ÖZ TELEGRAM DEPOZİT BOTUNUZUN LİNKİNİ YAZIN
-      window.open("https://t.me/SizinCasinoDepozitBot", "_blank");
+      window.open("https://t.me/SizinCasinoBotunuz", "_blank");
     }
 
-    /* --- GAME 1: QIZIL 40 SLOT --- */
-    const slotSymbols = ['🍒', '🍊', '🍋', '🍇', '🍉', '⭐', '7️⃣', '🌟'];
-    const slotGridEl = document.getElementById('slotGrid');
-
-    function initSlotGrid() {
-      slotGridEl.innerHTML = '';
-      for(let i=0; i<20; i++) {
-        const cell = document.createElement('div');
-        cell.className = 'slot-cell';
-        cell.id = `slot_${i}`;
-        cell.innerText = slotSymbols[Math.floor(Math.random() * (slotSymbols.length - 1))];
-        slotGridEl.appendChild(cell);
-      }
+    function openGame(title) {
+      document.getElementById('modalGameTitle').innerText = title;
+      document.getElementById('gameModal').classList.add('active');
     }
-    initSlotGrid();
 
+    function openCrashGame() {
+      document.getElementById('crashModal').classList.add('active');
+    }
+
+    function closeGame(modalId) {
+      document.getElementById(modalId).classList.remove('active');
+    }
+
+    /* SLOT ENGINE */
     function spinSlot() {
-      if(isSpinning) return;
-      const bet = parseFloat(document.getElementById('slotBet').value);
-
+      const bet = parseFloat(document.getElementById('betAmount').value);
       if(balance < bet) {
-        alert("Balansınız kifayət etmir! Lütfən depozit edin.");
-        openModal('depositModal');
+        alert("Balansınız kifayət etmir!");
         return;
       }
 
       balance -= bet;
-      saveBalance(balance);
-      isSpinning = true;
+      updateBalanceUI();
 
-      let count = 0;
+      const btn = document.getElementById('spinBtn');
+      btn.disabled = true;
+
+      let spins = 0;
       const interval = setInterval(() => {
-        for(let i=0; i<20; i++) {
-          document.getElementById(`slot_${i}`).innerText = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
-        }
-        count++;
-        if(count > 10) {
+        document.getElementById('reel1').innerText = symbols[Math.floor(Math.random() * symbols.length)];
+        document.getElementById('reel2').innerText = symbols[Math.floor(Math.random() * symbols.length)];
+        document.getElementById('reel3').innerText = symbols[Math.floor(Math.random() * symbols.length)];
+        spins++;
+
+        if(spins > 10) {
           clearInterval(interval);
-          isSpinning = false;
+          btn.disabled = false;
           
-          if(Math.random() < 0.30) {
-            const win = bet * (Math.floor(Math.random() * 4) + 2);
+          const r1 = document.getElementById('reel1').innerText;
+          const r2 = document.getElementById('reel2').innerText;
+          const r3 = document.getElementById('reel3').innerText;
+
+          if(r1 === r2 && r2 === r3) {
+            const win = bet * 10;
             balance += win;
-            saveBalance(balance);
-            alert(`TEBRİKLER! Siz ${win.toFixed(2)} AZN qazandınız!`);
+            updateBalanceUI();
+            alert(`TƏBRİKLƏR! UDUŞ: +${win.toFixed(2)} AZN`);
           }
         }
       }, 70);
     }
 
-    /* --- GAME 2: QIZIL 100 SCRATCH --- */
-    const scratchGridEl = document.getElementById('scratchGrid');
-    let scratchValues = [];
-    let revealedCells = 0;
-    let scratchActive = false;
+    /* CRASH ENGINE (SUN CRASH X) */
+    let crashMultiplier = 1.00;
+    let crashInterval = null;
+    let isFlying = false;
 
-    function initScratch() {
-      scratchGridEl.innerHTML = '';
-      for(let i=0; i<9; i++) {
-        const cell = document.createElement('div');
-        cell.className = 'scratch-cell';
-        cell.innerHTML = `<span>?</span><div class="scratch-cover">👑</div>`;
-        scratchGridEl.appendChild(cell);
-      }
-    }
-    initScratch();
+    function handleCrashAction() {
+      const btn = document.getElementById('crashActionBtn');
+      const bet = parseFloat(document.getElementById('crashBet').value);
 
-    function buyScratchCard() {
-      if(balance < 1.00) {
-        alert("Balansınız kifayət etmir!");
-        openModal('depositModal');
-        return;
-      }
+      if(!isFlying) {
+        if(balance < bet) {
+          alert("Balansınız kifayət etmir!");
+          return;
+        }
 
-      balance -= 1.00;
-      saveBalance(balance);
+        balance -= bet;
+        updateBalanceUI();
 
-      scratchActive = true;
-      revealedCells = 0;
+        isFlying = true;
+        crashMultiplier = 1.00;
+        btn.innerText = "ÇƏKİL (CASH OUT)";
+        btn.style.background = "var(--sun-green)";
+        document.getElementById('crashStatus').innerText = "Günəş raket uçur...";
 
-      const possible = [0.5, 1.0, 2.0, 5.0, 10.0, 50.0];
-      const isWin = Math.random() < 0.35;
+        const crashPoint = (Math.random() * 3 + 1.1).toFixed(2);
 
-      if(isWin) {
-        const winVal = possible[Math.floor(Math.random() * 3)];
-        scratchValues = [winVal, winVal, winVal];
-        while(scratchValues.length < 9) scratchValues.push(possible[Math.floor(Math.random() * possible.length)]);
-      } else {
-        scratchValues = [0.5, 1.0, 2.0, 5.0, 0.5, 1.0, 2.0, 5.0, 10.0];
-      }
-      scratchValues.sort(() => Math.random() - 0.5);
+        crashInterval = setInterval(() => {
+          crashMultiplier += 0.05;
+          document.getElementById('crashVal').innerText = crashMultiplier.toFixed(2) + "x";
 
-      scratchGridEl.innerHTML = '';
-      scratchValues.forEach((val) => {
-        const cell = document.createElement('div');
-        cell.className = 'scratch-cell';
-        cell.innerHTML = `<span>${val.toFixed(2)} ₼</span><div class="scratch-cover">👑</div>`;
-        cell.onclick = () => {
-          if(!scratchActive || cell.classList.contains('revealed')) return;
-          cell.classList.add('revealed');
-          revealedCells++;
-          if(revealedCells === 9) {
-            scratchActive = false;
-            const counts = {};
-            let winAmt = 0;
-            scratchValues.forEach(v => {
-              counts[v] = (counts[v] || 0) + 1;
-              if(counts[v] === 3) winAmt = v;
-            });
-            if(winAmt > 0) {
-              balance += winAmt;
-              saveBalance(balance);
-              alert(`TƏBRİKLƏR! Uduş: +${winAmt.toFixed(2)} AZN!`);
-            }
+          if(crashMultiplier >= crashPoint) {
+            clearInterval(crashInterval);
+            isFlying = false;
+            btn.innerText = "BAŞLA";
+            btn.style.background = "var(--gradient-gold)";
+            document.getElementById('crashStatus').innerText = "PATLADI (CRASH)!";
+            document.getElementById('crashVal').innerText = "1.00x";
           }
-        };
-        scratchGridEl.appendChild(cell);
-      });
+        }, 150);
+      } else {
+        clearInterval(crashInterval);
+        isFlying = false;
+        const win = bet * crashMultiplier;
+        balance += win;
+        updateBalanceUI();
+
+        btn.innerText = "BAŞLA";
+        btn.style.background = "var(--gradient-gold)";
+        document.getElementById('crashStatus').innerText = `Qazanıldı: +${win.toFixed(2)} AZN`;
+      }
     }
+
+    // Live Feed
+    const users = ['user_992', 'niko_az', 'player_77', 'baku_win', 'vulkan_master'];
+    setInterval(() => {
+      const list = document.getElementById('liveFeedList');
+      const user = users[Math.floor(Math.random() * users.length)];
+      const win = (Math.random() * 50 + 5).toFixed(2);
+      
+      const row = document.createElement('div');
+      row.className = 'feed-row';
+      row.innerHTML = `<span style="color:#aaa;">${user}</span><span style="color:var(--sun-green); font-weight:bold;">+${win} AZN</span>`;
+      
+      list.prepend(row);
+      if(list.children.length > 3) list.removeChild(list.lastChild);
+    }, 3500);
   </script>
 </body>
 </html>
